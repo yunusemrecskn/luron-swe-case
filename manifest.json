@@ -1,0 +1,178 @@
+{
+  "tenants": [
+    {
+      "id": "luron",
+      "name": "Luron Call Center"
+    }
+  ],
+  "recordings": [
+    {
+      "id": "rec_001",
+      "tenant_id": "luron",
+      "file": "recordings/rec_001.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T08:49:28+03:00"
+    },
+    {
+      "id": "rec_002",
+      "tenant_id": "luron",
+      "file": "recordings/rec_002.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T09:57:27+03:00"
+    },
+    {
+      "id": "rec_003",
+      "tenant_id": "luron",
+      "file": "recordings/rec_003.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T10:55:42+03:00"
+    },
+    {
+      "id": "rec_004",
+      "tenant_id": "luron",
+      "file": "recordings/rec_004.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:10:59+03:00"
+    },
+    {
+      "id": "rec_005",
+      "tenant_id": "luron",
+      "file": "recordings/rec_005.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:17:14+03:00"
+    },
+    {
+      "id": "rec_006",
+      "tenant_id": "luron",
+      "file": "recordings/rec_006.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:25:48+03:00"
+    },
+    {
+      "id": "rec_007",
+      "tenant_id": "luron",
+      "file": "recordings/rec_007.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:27:38+03:00"
+    },
+    {
+      "id": "rec_008",
+      "tenant_id": "luron",
+      "file": "recordings/rec_008.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:28:19+03:00"
+    },
+    {
+      "id": "rec_009",
+      "tenant_id": "luron",
+      "file": "recordings/rec_009.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:31:19+03:00"
+    },
+    {
+      "id": "rec_010",
+      "tenant_id": "luron",
+      "file": "recordings/rec_010.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:31:27+03:00"
+    },
+    {
+      "id": "rec_011",
+      "tenant_id": "luron",
+      "file": "recordings/rec_011.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:35:19+03:00"
+    },
+    {
+      "id": "rec_012",
+      "tenant_id": "luron",
+      "file": "recordings/rec_012.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:36:51+03:00"
+    },
+    {
+      "id": "rec_013",
+      "tenant_id": "luron",
+      "file": "recordings/rec_013.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:39:57+03:00"
+    },
+    {
+      "id": "rec_014",
+      "tenant_id": "luron",
+      "file": "recordings/rec_014.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:42:55+03:00"
+    },
+    {
+      "id": "rec_015",
+      "tenant_id": "luron",
+      "file": "recordings/rec_015.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:43:34+03:00"
+    },
+    {
+      "id": "rec_016",
+      "tenant_id": "luron",
+      "file": "recordings/rec_016.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:44:24+03:00"
+    },
+    {
+      "id": "rec_017",
+      "tenant_id": "luron",
+      "file": "recordings/rec_017.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T11:57:14+03:00"
+    },
+    {
+      "id": "rec_018",
+      "tenant_id": "luron",
+      "file": "recordings/rec_018.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T12:05:27+03:00"
+    },
+    {
+      "id": "rec_019",
+      "tenant_id": "luron",
+      "file": "recordings/rec_019.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T12:11:06+03:00"
+    },
+    {
+      "id": "rec_020",
+      "tenant_id": "luron",
+      "file": "recordings/rec_020.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T12:31:06+03:00"
+    },
+    {
+      "id": "rec_021",
+      "tenant_id": "luron",
+      "file": "recordings/rec_021.wav",
+      "language": "tr",
+      "channel": "phone",
+      "recorded_at": "2026-10-30T12:46:06+03:00"
+    }
+  ]
+}
