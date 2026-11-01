@@ -41,7 +41,12 @@ All people and calls are fictional. The calls are in Turkish.
 
 Language, framework, database, queue and architecture are up to you. No UI is needed.
 
-For transcription, use a third-party speech-to-text service or an existing pretrained model. You don't need to build or train speech recognition yourself. Paid or free is up to you. If you'd like an ElevenLabs key, ask us.
+For transcription, use a third-party speech-to-text service or an existing pretrained model. You don't need to build or train speech recognition yourself, and you don't need to pay for anything: **use free alternatives or free trials**. For example:
+
+- Free models you run locally, such as [faster-whisper](https://github.com/SYSTRAN/faster-whisper) or [whisper.cpp](https://github.com/ggml-org/whisper.cpp)
+- Free tiers or free trials of hosted services, such as ElevenLabs, Groq, Deepgram, AssemblyAI or Soniox
+
+Explain your choice in `DECISIONS.md`.
 
 ## Deliverables
 
@@ -91,6 +96,6 @@ We value a smaller system that works and is well reasoned over a large one that 
 - Using AI tools is welcome.
 - Never commit API keys.
 - The working application comes first. If you run out of time for other parts, write down what you didn't do and why.
-- If something is unclear, make an assumption and note it in `DECISIONS.md`, or reply to the email you received this case with.
+- If something is unclear, make an assumption and note it in `DECISIONS.md`, or email interview@luron.ai.
 
 Good luck!
