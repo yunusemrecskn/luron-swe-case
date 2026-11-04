@@ -51,6 +51,11 @@ def test_answer_to_the_name_question_is_masked_however_it_was_transcribed(answer
     assert "tuna" not in result.lower()
 
 
+def test_a_month_in_an_answer_is_not_learned_as_a_name():
+    text = "Temsilci: Adınızı alabilir miyim?\nMüşteri: Ekim ayına ait\nTemsilci: Ekim faturasında sorun var."
+    assert "Ekim faturasında" in masked(text)
+
+
 def test_a_learned_name_is_masked_everywhere_in_the_call():
     text = ("Temsilci: Ad soyadınızı alabilir miyim?\nMüşteri: Zeynep Karakoç\n"
             "Temsilci: Teşekkürler Zeynep Hanım.\nMüşteri: karakoç diye yazın, Karakoç'la görüşün.")

@@ -45,6 +45,7 @@ TOPICS = (
     (re.compile(r"çalışm|hata|arıza|yapılam|aksakl|oluştur", re.I), "Ürün arızası"),
 )
 MAX_SUMMARY = 240
+MIN_RECAP_WORDS = 5
 
 # Sentences about the rules of the calendar, not about what this caller wants.
 NOT_A_REQUEST = re.compile(
@@ -184,7 +185,9 @@ def find_complaint_summary(turns):
     recaps = [s for speaker, text in turns if speaker == AGENT for s in _sentences(text)
               if RECAP.search(s) and not SKIP_RECAP.search(s)]
     caller_words = " ".join(text for speaker, text in turns if speaker == CALLER)
-    source = recaps[-1] if recaps else _best_caller_sentence(turns)
+    # A read-back of a few words ("Talebinizi kayda alıyorum.") says nothing; the caller's words do.
+    useful = [r for r in recaps if len(r.split()) >= MIN_RECAP_WORDS]
+    source = useful[-1] if useful else _best_caller_sentence(turns)
     haystack = " ".join(recaps) + " " + caller_words
     topic = next((label for pattern, label in TOPICS if pattern.search(haystack)), "Müşteri şikayeti")
     summary = f"{topic}: {source}" if source else topic

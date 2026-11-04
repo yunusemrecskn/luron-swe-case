@@ -110,6 +110,12 @@ def test_complaint_without_a_read_back_quotes_the_caller():
     assert summary == "Ürün arızası: Sistem bir gündür çalışmıyor."
 
 
+def test_an_empty_read_back_is_replaced_by_the_callers_words():
+    text = ("Müşteri: Bu ayın faturasını niye kestiniz?\nTemsilci: Yaşadığınız durum için üzgünüm.\n"
+            "Temsilci: Talebinizi kayda alıyorum.")
+    assert "faturasını niye kestiniz" in extract_actions(text, CALL).complaint_summary
+
+
 def test_a_call_can_contain_both():
     text = (ASK + "Müşteri: Yarın saat 11 olsun. Bir de şikayetim var, sistem çalışmıyor.")
     actions = extract_actions(text, CALL)

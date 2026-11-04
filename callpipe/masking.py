@@ -27,6 +27,8 @@ NOT_A_NAME = {
     "olsun", "zaman", "lütfen", "ama", "bu", "şu", "ve", "ile", "için", "iyi", "günler", "numaradan", "numara",
     "cuma", "cumartesi", "pazar", "pazartesi", "salı", "çarşamba", "perşembe", "bugün", "yarın", "sabah", "akşam",
     "öğlen", "saat", "online", "şirket", "şirketim", "şirketimin", "adıyla", "hmm", "hımm",
+    "ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık",
+    "ayına", "ait", "ay", "ayın", "gün",
 }
 COMPANY_WORDS = {"yazılım", "emlak", "otomotiv", "lojistik", "otel", "otoservis", "holding", "sigorta", "bankası",
                  "teknoloji", "inşaat", "ticaret", "limited", "anonim"}
