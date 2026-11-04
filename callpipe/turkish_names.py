@@ -34,3 +34,13 @@ kuru mutlu oğuz öz özcan özdemir özkan öztürk polat sağlam sarı savaş 
 sökmen tan taş taşkın tekin temiz topal toprak tuna turan tunç türk uçar uysal uzun ünal ünlü vural yalçın yaman
 yavuz yazıcı yıldırım yıldız yılmaz yücel yüksel zengin
 """.split())
+
+# Names that are also everyday Turkish words. Only ever masked when capitalised, so that
+# "umut ediyoruz" stays readable while "Umut Şahin" does not.
+EVERYDAY_WORDS = frozenset("""
+acar akar alev altın altun aslan ata ateş bahar baki balcı baran barış bayrak bayram bilge bulut büyük can candan
+cem çakır çakmak çalışkan çiftçi çoban deniz demir derya dinç doğan duman dursun elmas esen evren gök gül gümüş
+güler güneş güven güzel ılgın işık kaçar kahraman kalkan kaplan kara karaca kaya keskin kılıç kızıl koç köse kurt
+kuru lale melek mutlu nur ozan öz pınar polat sağlam sarı savaş sevgi sevinç sıla şen tan taş tekin temiz toprak
+turan türk uçar umut uzun ünlü vural yağmur yaman yavuz yazıcı yıldız yücel yüksel zafer zengin
+""".split())

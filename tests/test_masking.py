@@ -85,6 +85,18 @@ def test_email_spelled_out_after_the_question_is_masked(spoken):
         assert word not in result.lower()
 
 
+def test_a_spelled_email_said_before_the_question_is_masked():
+    """Real case: channel timing put the answer ahead of the agent's question."""
+    text = ("Temsilci: Yunus Emre Demirel, doğru mudur?\nMüşteri: yunus\n"
+            "Temsilci: E-posta adresinizi alabilir miyim?\nMüşteri: et demirel nokta kom")
+    result = masked(text).lower()
+    assert "yunus" not in result and "demirel" not in result and "kom" not in result
+
+
+def test_spoken_domain_without_any_question_is_masked():
+    assert "demirel" not in masked("Müşteri: adresim yunus et demirel nokta kom olacak").lower()
+
+
 def test_agent_reading_an_email_back_is_masked():
     result = masked("Temsilci: E-posta adresinizi yunuseddemirel.com olarak not ettim.")
     assert "demirel" not in result.lower() and "[E-POSTA]" in result

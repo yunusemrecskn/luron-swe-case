@@ -12,7 +12,7 @@ Text format: one turn per line, "Temsilci: ..." or "Müşteri: ...".
 import re
 from collections import Counter
 
-from .turkish_names import FIRST_NAMES, SURNAMES
+from .turkish_names import EVERYDAY_WORDS, FIRST_NAMES, SURNAMES
 
 AGENT = "Temsilci"
 CALLER = "Müşteri"
@@ -51,8 +51,9 @@ CARD = re.compile(r"(?<!\d)\d(?:[\s.-]?\d){12,18}(?!\d)")
 TC_ID = re.compile(r"(?<!\d)[1-9](?:[\s.-]?\d){10}(?!\d)")
 PHONE = re.compile(r"(?<![\d])(?:\+?90[\s.-]*)?\(?0?5\d{2}\)?(?:[\s.-]*\d){7}(?!\d)|"
                    r"(?<![\d])(?:\+?90[\s.-]*)?\(?0?[2348]\d{2}\)?[\s.-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}(?!\d)")
-EMAIL = re.compile(r"[\w.+-]+(?:@|\s+(?:at|et)\s+)[\w-]+(?:(?:\.|\s+nokta\s+)[\w-]+)+", re.I)
-EMAIL_DOMAIN = re.compile(r"[\w.+-]*\b[\w-]+\s*(?:\.|\snokta\s)\s*(?:com|net|org|ai|tr|edu|io)\b(?:\.tr)?", re.I)
+EMAIL = re.compile(r"(?:[\w.+-]+\s*)?(?:@|\b(?:at|et)\s+)[\w-]+(?:(?:\.|\s+nokta\s+)[\w-]+)+", re.I)
+# "nokta kom" is how speech-to-text writes a spoken ".com".
+EMAIL_DOMAIN = re.compile(r"[\w.+-]*\b[\w-]+\s*(?:\.|\snokta\s)\s*(?:com|kom|net|org|ai|tr|edu|io)\b(?:\.tr)?", re.I)
 LONG_NUMBER = re.compile(r"(?<!\d)\d(?:[\s.-]?\d){6,}(?!\d)")
 
 DIGIT_WORDS = {"sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on", "yirmi", "otuz",
@@ -136,6 +137,14 @@ def _learn_names(turns):
     for previous, current in zip(turns, turns[1:]):
         if previous[0] == AGENT and current[0] == CALLER and ASKS_FOR_NAME.search(previous[1]):
             learned |= _name_tokens_in_answer(current[1])
+
+    # A listed name seen capitalised is a person in this call, so its lower-case spelling
+    # is that person too: audio timing can put "yunus" before the question that explains it.
+    for _speaker, text in turns:
+        for word in WORD.findall(text):
+            lower = _lower(word)
+            if word[0].isupper() and lower in (FIRST_NAMES | SURNAMES) and lower not in EVERYDAY_WORDS:
+                learned.add(lower)
     return learned
 
 

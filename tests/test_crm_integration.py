@@ -96,6 +96,30 @@ def test_lost_response_after_the_write_does_not_book_twice(db, tenants, make_wor
     assert meeting_of(db, tenant, "rec_1")["crm_booking_id"] == bookings[0]["id"]
 
 
+def test_the_retry_really_sends_the_same_key_and_body_on_the_wire(db, tenants, make_worker, crm_server, monkeypatch):
+    """Checked at the HTTP level. The second safety net (GET /bookings) would otherwise hide a
+    changed key, as a mutation check showed: the system stayed correct but lost a layer."""
+    tenant = tenants.create(crm_server)
+    tenants.add_recording(tenant, "rec_1")
+    real_request = requests.request
+    posts = []
+
+    def spy(method, url, **kwargs):
+        response = real_request(method, url, **kwargs)
+        if method == "POST":
+            posts.append((kwargs["headers"]["Idempotency-Key"], kwargs["json"], response.headers.get("Idempotent-Replayed")))
+            if len(posts) == 1:
+                raise requests.ConnectionError("connection closed after the write")
+        return response
+
+    monkeypatch.setattr(crm_module.requests, "request", spy)
+    drain(make_worker(FakeStt(default=MEETING)))
+    assert len(posts) == 2
+    assert posts[0][:2] == posts[1][:2]
+    assert posts[1][2] == "true", "the CRM must recognise the retry as a replay"
+    assert len(crm_rows(crm_server)[0]) == 1
+
+
 def test_worker_killed_right_after_the_post_does_not_book_twice(db, tenants, owner, make_worker, crm_server):
     """Same trap via a crash: the attempt was committed, the outcome never was."""
     tenant = tenants.create(crm_server)
