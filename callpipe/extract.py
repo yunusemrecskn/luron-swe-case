@@ -34,7 +34,7 @@ COMPLAINT_AGENT = re.compile(
     r"yaşad[ıi]ğ[ıi]n[ıi]z .*(üzgünüm|anl[ıi]yorum)|yaşanan durum|şikayet|iptal talebi|iade talebi|fatura sorun|"
     r"aksakl[ıi]k", re.I)
 COMPLAINT_CALLER = re.compile(r"\bşikayet|paramı iade|iade edin|iadesini ist|hata yaşıyor|çalışmıyor|"
-                              r"sözleşmeyi iptal|faturasını (mı )?kes", re.I)
+                              r"sözleşmeyi iptal|fatura\w*\b.*\bkes", re.I)
 RECAP = re.compile(
     r"(kaydediyorum|kaydettim|kayda al[ıi]yorum|belirtiyorsunuz|talebinizi kaydettim|belirtiliyor|yapılamıyor|"
     r"şikayetini|iade talebi)", re.I)
