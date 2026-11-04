@@ -1,0 +1,6 @@
+psycopg[binary]==3.2.13
+requests==2.33.1
+cryptography==46.0.3
+numpy==2.3.5
+faster-whisper==1.2.1
+pytest==8.4.2
