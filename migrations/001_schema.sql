@@ -10,7 +10,8 @@ CREATE FUNCTION current_tenant() RETURNS text
 CREATE TABLE tenants (
     id           text PRIMARY KEY,
     name         text NOT NULL,
-    crm_base_url text              -- NULL: this tenant has no CRM configured
+    crm_base_url text,             -- NULL: this tenant has no CRM configured
+    timezone     text NOT NULL DEFAULT 'Europe/Istanbul'  -- "tomorrow at 10" means 10 where the caller is
 );
 
 CREATE TYPE recording_status AS ENUM (
