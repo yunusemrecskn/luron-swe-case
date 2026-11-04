@@ -1,5 +1,152 @@
 # Luron Case Study: Call Recordings
 
+> **How to run the solution:** see [Running the solution](#running-the-solution). The original case text follows it unchanged. Reasoning is in [`DECISIONS.md`](DECISIONS.md), AI usage in [`AI-Agents.md`](AI-Agents.md).
+
+## Running the solution
+
+You need only Docker with Compose v2.24 or newer.
+
+```bash
+docker compose up --build
+```
+
+This starts Postgres and the CRM mock with `CHAOS=1`, creates the schema, reads `manifest.json` and starts 2 workers. Nothing else is needed. Leave it running and use a second terminal for the commands below.
+
+**Speech-to-text:** with no key, the system uses local faster-whisper. The first run downloads a model of about 1.6 GB, and each worker needs about 3 GB of memory. With a key it uses ElevenLabs instead, which is much faster:
+
+```bash
+cp .env.example .env     # then set ELEVENLABS_API_KEY=...
+docker compose up --build
+```
+
+### See the results
+
+Every command acts as one tenant.
+
+```bash
+docker compose run --rm cli --tenant luron recordings          # status of every recording
+docker compose run --rm cli --tenant luron transcript rec_002  # masked transcript
+docker compose run --rm cli --tenant luron meetings            # asked for, and booked
+docker compose run --rm cli --tenant luron complaints
+docker compose run --rm cli --tenant luron events rec_002      # full history of one recording
+docker compose run --rm cli --tenant acme  recordings          # the second tenant: Luron's data is not there
+```
+
+The CRM's own view: `curl localhost:8080/bookings` and `curl localhost:8080/complaints`.
+
+### Expected output
+
+From a fresh clone, with no key, 2 workers and `CHAOS=1`, a full run took about 15 minutes on a 16-thread laptop, including the model download. Bookings are the same on every run, because they follow call order. CRM ids differ.
+
+`recordings`:
+
+```
+ID       STATUS  STEP      ATTEMPTS  DUPLICATE_OF  ERROR
+rec_001  done    done      0
+...
+rec_019  done    done      0
+rec_020  failed  validate  1                       validate: truncated audio, header declares 5073920 bytes of samples (159s) but the file is 2048 bytes
+rec_021  done    done      0         rec_001
+
+done: 20, failed: 1 (total 21)
+```
+
+While it runs you will also see `processing`, `retrying` (with the CRM error) and `waiting_turn` (an earlier call has to book first).
+
+`rec_020` is damaged in the repository itself, so it stays `failed` with that reason. `rec_021` is the same audio as `rec_001`, so it creates nothing in the CRM. See the assumptions in `DECISIONS.md`.
+
+`meetings` (shortened):
+
+```
+RECORDING_ID  STATUS           REQUESTED_START            BOOKED_SLOT
+rec_002       booked           2026-10-31 16:00:00+03:00  2026-11-02 10:00:00+03:00
+rec_004       booked           2026-10-31 18:00:00+03:00  2026-11-02 11:00:00+03:00
+rec_005       booked           2026-10-31 12:00:00+03:00  2026-11-02 14:00:00+03:00
+rec_010       needs_follow_up  2026-10-30 10:00:00+03:00
+rec_012       booked           2026-11-02 12:01:00+03:00  2026-11-02 15:00:00+03:00
+rec_013       booked                                      2026-10-30 12:00:00+03:00
+rec_014       booked           2026-10-30 18:00:00+03:00  2026-11-02 16:00:00+03:00
+rec_015       booked                                      2026-10-30 14:00:00+03:00
+rec_016       booked           2026-10-30 13:00:00+03:00  2026-10-30 15:00:00+03:00
+```
+
+`complaints` lists 7 calls: `rec_003`, `rec_006`, `rec_007`, `rec_008`, `rec_009`, `rec_018`, `rec_019`.
+
+`transcript rec_005` (excerpt):
+
+```
+Temsilci: Yarın saat 12 uygunluğunu ekibimiz teyit edecek. Toplantı daveti için ad soyadınızı alabilir miyim?
+Müşteri: [AD].
+Temsilci: Teşekkürler [AD] Bey. Şirketinizin adını öğrenebilir miyim?
+Müşteri: [AD] Otomotiv.
+Temsilci: Teşekkürler. Online toplantı davetini hangi e-posta adresine gönderelim?
+Müşteri: [E-POSTA]
+```
+
+Speech-to-text output varies a little between providers and model versions, so the exact words of a transcript can differ.
+
+### Break it
+
+```bash
+# Run more workers
+docker compose up -d --scale worker=4
+
+# Kill workers in the middle of a job. Their recordings stay "processing" until the lease
+# expires (60 s at most), then another worker continues from the first unfinished step.
+docker compose kill -s SIGKILL worker        # kills all of them
+docker compose up -d --scale worker=2        # brings workers back
+
+# Break the speech-to-text key while it runs: put a wrong key in .env, then
+docker compose up -d worker                  # restarts workers with the new key
+
+# Recordings fail at "transcribe" with the reason. Fix the key, restart workers, and resume:
+docker compose up -d worker
+docker compose run --rm cli --tenant luron reprocess --all-failed
+```
+
+`reprocess` takes one id or `--all-failed`, and resumes at the failed step: finished steps are not repeated. `rec_020` will fail again, as its file really is damaged.
+
+Other switches: `CHAOS=0 docker compose up` turns CRM failures off, `WORKERS=4 docker compose up` starts more workers.
+
+### Tests
+
+```bash
+docker compose run --rm tests
+```
+
+They run against a real Postgres (in a separate database, so they are safe while the system runs) and the unmodified CRM mock, with no key and no model download.
+
+### Start over
+
+```bash
+docker compose down -v    # removes the database, CRM state, encryption key and downloaded model
+```
+
+### Check that the tests would notice a break
+
+```bash
+docker compose run --rm --user root tests sh tests/mutation_check.sh
+```
+
+This removes one protection at a time (RLS on a table, the lease check, the saved booking attempt...) on a throwaway copy, and verifies the tests fail. It takes several minutes.
+
+### Where things are
+
+| Path | What |
+|---|---|
+| `migrations/001_schema.sql` | Data model, RLS policies, `claim_job` |
+| `callpipe/worker.py`, `queue.py` | Worker loop, leases, retries, reprocess |
+| `callpipe/steps.py` | The six pipeline steps |
+| `callpipe/booking.py` | Which slot a caller gets (pure logic) |
+| `callpipe/masking.py`, `extract.py` | Personal data, meeting and complaint detection |
+| `callpipe/crm.py`, `stt.py` | Third-party clients |
+| `callpipe/db.py` | `tenant_tx()`, the only way to reach tenant data |
+| `callpipe/cli.py` | Commands for a tenant |
+
+---
+
+# The case
+
 ## Scenario
 
 These are recordings from **Luron's own call center**. Our customers call us for two reasons: to **request a meeting** with the Luron team, or to **leave a complaint**. A call can contain both, or neither.

@@ -134,6 +134,8 @@ Every step commits its output and "this step is done" in one transaction. That s
 
 ## Not done (and why)
 
+- **A real ElevenLabs transcription:** I asked for a key and have not received one yet. Tested so far: a real `401` from ElevenLabs with a wrong key, the request parameters against the API reference, and response parsing with stubbed answers. The dataset was only fully processed with local faster-whisper, and the rules are tuned on its output, so ElevenLabs' wording could change some results.
+
 - **HTTP API and authentication:** the CLI is enough for the task (see above).
 - **Metrics and alerts:** status and history are queryable (`recordings`, `events`), but nothing pages a person when recordings fail.
 - **Automatic retry of `failed` recordings:** deliberately a command.
