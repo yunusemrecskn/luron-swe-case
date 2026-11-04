@@ -5,8 +5,6 @@
 - **Claude Code (Claude Opus 5.5):** reading the case, design, writing the code, tests and documents, running everything in Docker, and analysing the transcripts. Commits made with it carry a `Co-Authored-By` line.
 - **faster-whisper (`large-v3-turbo`), locally:** transcribing the calls during development, so the rules could be built from real content.
 
-No other AI tools were used.
-
 ## Log
 
 ### Understanding the case and inspecting the data
@@ -60,6 +58,15 @@ No other AI tools were used.
 - **Where the AI was wrong, and how I noticed:**
   - **Timezone bug:** the database returns `recorded_at` in UTC, so "saat 10" became 13:00 in Istanbul. A test against the real CRM caught it, and the checks on bare transcripts had missed it because those read the time directly from the manifest. Tenants now have a timezone, and there is a regression test.
   - **CLI bug:** `recordings` failed with an ambiguous column. All tests passed, because no test ran that command. Running the system end to end exposed it, and `tests/test_cli.py` now runs every documented command.
+
+### Checking the ElevenLabs integration without a key
+
+- **Prompt (summary):**
+  ```
+  Compare the ElevenLabs client with the current API documentation.
+  ```
+- **What the AI produced:** A comparison against the API reference, then a fix and unit tests with stubbed responses.
+- **Where the AI was wrong, and how I noticed:** The client used an older model id, and a `channel_index or fallback` expression treated channel 0 as missing. Both were written from memory, and reading the documentation exposed them.
 
 <!-- Entries below are added as work continues. -->
 

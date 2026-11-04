@@ -3,6 +3,7 @@ so each channel is transcribed on its own and merged by time, which labels who s
 """
 
 import logging
+import os
 import re
 import threading
 import wave
@@ -15,7 +16,7 @@ from .errors import PermanentError, TransientError
 
 log = logging.getLogger("stt")
 ELEVENLABS_URL = "https://api.elevenlabs.io/v1/speech-to-text"
-ELEVENLABS_MODEL = "scribe_v1"
+ELEVENLABS_MODEL = os.environ.get("ELEVENLABS_MODEL", "scribe_v2")
 WHISPER_SAMPLE_RATE = 16000
 # Tuned on these calls: the default threshold drops short caller answers such as names.
 WHISPER_VAD = {"threshold": 0.2, "min_silence_duration_ms": 700, "speech_pad_ms": 400}
@@ -115,7 +116,7 @@ class ElevenLabsProvider:
                     ELEVENLABS_URL,
                     headers={"xi-api-key": self._api_key},
                     data={"model_id": ELEVENLABS_MODEL, "language_code": language, "use_multi_channel": "true",
-                          "diarize": "false", "tag_audio_events": "false", "timestamps_granularity": "word"},
+                          "tag_audio_events": "false", "timestamps_granularity": "word"},
                     files={"file": (path.name, audio, "audio/wav")},
                     timeout=(10, 600),
                 )
@@ -141,7 +142,8 @@ class ElevenLabsProvider:
         channels = payload.get("transcripts") or [payload]
         segments = []
         for fallback, transcript in enumerate(channels):
-            channel = transcript.get("channel_index", fallback) or fallback
+            channel = transcript.get("channel_index")
+            channel = fallback if channel is None else channel
             for word in transcript.get("words", []):
                 if word.get("type", "word") == "word":
                     segments.append((channel, word.get("start", 0), word["text"]))
@@ -149,8 +151,6 @@ class ElevenLabsProvider:
 
 
 def build_provider(settings):
-    import os
-
     key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     choice = settings.stt_provider
     if choice == "elevenlabs" or (choice == "auto" and key):
