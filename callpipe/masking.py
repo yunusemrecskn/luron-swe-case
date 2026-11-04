@@ -28,10 +28,16 @@ NOT_A_NAME = {
     "cuma", "cumartesi", "pazar", "pazartesi", "salı", "çarşamba", "perşembe", "bugün", "yarın", "sabah", "akşam",
     "öğlen", "saat", "online", "şirket", "şirketim", "şirketimin", "adıyla", "hmm", "hımm",
     "ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık",
-    "ayına", "ait", "ay", "ayın", "gün",
+    "ayına", "ait", "ay", "ayın", "gün", "dönüş", "yapılmasını", "istiyorum",
+    # The company the calls are about, as speech-to-text spells it.
+    "luron", "lüron", "luro", "lüro", "lurona",
 }
 COMPANY_WORDS = {"yazılım", "emlak", "otomotiv", "lojistik", "otel", "otoservis", "holding", "sigorta", "bankası",
                  "teknoloji", "inşaat", "ticaret", "limited", "anonim"}
+
+# A longer turn is the caller talking about something else, and learning ordinary words
+# from it would mask them for the whole call. Names in long turns are still caught by the list.
+MAX_NAME_ANSWER_WORDS = 5
 
 ASKS_FOR_NAME = re.compile(r"(ad[ıi]n[ıi]z[ıi]?( ve)? soyad[ıi]n[ıi]z|ad ?soyad[ıi]n[ıi]z|at soyad[ıi]n[ıi]z|"
                            r"ad[ıi]n[ıi]z[ıi] .*alabilir|hangi ad)", re.I)
@@ -55,7 +61,8 @@ PHONE = re.compile(r"(?<![\d])(?:\+?90[\s.-]*)?\(?0?5\d{2}\)?(?:[\s.-]*\d){7}(?!
                    r"(?<![\d])(?:\+?90[\s.-]*)?\(?0?[2348]\d{2}\)?[\s.-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}(?!\d)")
 EMAIL = re.compile(r"(?:[\w.+-]+\s*)?(?:@|\b(?:at|et)\s+)[\w-]+(?:(?:\.|\s+nokta\s+)[\w-]+)+", re.I)
 # "nokta kom" is how speech-to-text writes a spoken ".com".
-EMAIL_DOMAIN = re.compile(r"[\w.+-]*\b[\w-]+\s*(?:\.|\snokta\s)\s*(?:com|kom|net|org|ai|tr|edu|io)\b(?:\.tr)?", re.I)
+# No spaces around a real dot: "fiyatlandırılır. Net teklif" is a sentence, not a domain.
+EMAIL_DOMAIN = re.compile(r"[\w.+-]*\b[\w-]+(?:\.|\snokta\s+)(?:com|kom|net|org|ai|tr|edu|io)\b(?:\.tr)?", re.I)
 LONG_NUMBER = re.compile(r"(?<!\d)\d(?:[\s.-]?\d){6,}(?!\d)")
 
 DIGIT_WORDS = {"sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on", "yirmi", "otuz",
@@ -117,7 +124,7 @@ class _Masker:
 
 def _name_tokens_in_answer(text):
     """The words of a caller's answer to "what is your name?" that are the name."""
-    if len(WORD.findall(text)) > 8:
+    if len(WORD.findall(text)) > MAX_NAME_ANSWER_WORDS:
         return set()
     return {_lower(w) for w in WORD.findall(text)
             if _lower(w) not in NOT_A_NAME and _lower(w) not in COMPANY_WORDS and not w.isdigit()}

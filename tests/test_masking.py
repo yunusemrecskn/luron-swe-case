@@ -51,6 +51,22 @@ def test_answer_to_the_name_question_is_masked_however_it_was_transcribed(answer
     assert "tuna" not in result.lower()
 
 
+def test_the_end_of_a_sentence_is_not_an_email_domain():
+    text = "Temsilci: Aramalar kuruma özel fiyatlandırılır. Net teklif için ekibimiz arar."
+    assert masked(text) == text
+
+
+def test_the_company_name_is_not_learned_as_a_person():
+    text = "Temsilci: Ad soyadınızı alabilir miyim?\nMüşteri: Luron\nTemsilci: Luron hakkında bilgi vereyim."
+    assert "Luron hakkında" in masked(text)
+
+
+def test_a_long_turn_after_the_name_question_teaches_no_words():
+    text = ("Temsilci: Adınızı alabilir miyim?\nMüşteri: Bu numaradan bana mutlaka hemen geri dönüş yapılsın lütfen\n"
+            "Temsilci: Size dönüş yapacağız.")
+    assert "Size dönüş yapacağız" in masked(text)
+
+
 def test_a_month_in_an_answer_is_not_learned_as_a_name():
     text = "Temsilci: Adınızı alabilir miyim?\nMüşteri: Ekim ayına ait\nTemsilci: Ekim faturasında sorun var."
     assert "Ekim faturasında" in masked(text)

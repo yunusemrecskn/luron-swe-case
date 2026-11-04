@@ -115,6 +115,8 @@ def main(argv=None):
     db = Database(config.load().app_dsn)
     try:
         with db.tenant_tx(args.tenant) as conn:
+            # Show times on the tenant's clock; the database stores them in UTC.
+            conn.execute("SELECT set_config('TimeZone', timezone, true) FROM tenants WHERE id = %s", (args.tenant,))
             return args.func(conn, args) or 0
     finally:
         db.close()

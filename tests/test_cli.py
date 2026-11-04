@@ -43,6 +43,7 @@ def test_meetings_shows_asked_and_booked(processed, capsys):
     assert cli.main(["--tenant", processed, "meetings"]) == 0
     output = capsys.readouterr().out
     assert "rec_a" in output and "booked" in output and "rec_b" not in output
+    assert "2026-11-03 10:00:00+03:00" in output, "times are shown on the tenant's clock"
 
 
 def test_complaints(processed, capsys):

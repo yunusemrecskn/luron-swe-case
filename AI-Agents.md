@@ -68,6 +68,21 @@
 - **What the AI produced:** A comparison against the API reference, then a fix and unit tests with stubbed responses.
 - **Where the AI was wrong, and how I noticed:** The client used an older model id, and a `channel_index or fallback` expression treated channel 0 as missing. Both were written from memory, and reading the documentation exposed them.
 
+### Trying to break the system
+
+- **Prompt (summary):**
+  ```
+  Do what the evaluators will do: kill workers mid-job, break the speech-to-text key during a run,
+  check the CRM for duplicates. Then check whether the tests would notice protections being removed.
+  ```
+- **What the AI produced:** A live run: `docker kill` on a worker, a wrong key giving a real `401` from ElevenLabs, then the fixed key and `reprocess --all-failed`. Ended with 20 `done`, `rec_020` `failed` with its reason, and no duplicate bookings, complaints or slots in the CRM. Also `tests/mutation_check.sh`, which removes each protection on purpose.
+- **What I kept:** The mutation script stays in the repository, so others can run it.
+- **Where the AI was wrong, and how I noticed:**
+  - **Name and email leak in `rec_019`:** channel timing put a caller's answer before the agent's question, so "yunus" and "et demirel nokta kom" were not masked. The tests passed, because they used tidy examples. Searching the real masked output for known names found it.
+  - **Mutation gap:** 14 of 15 removed protections were caught. Changing the idempotency key on each retry was not, since the `GET /bookings` safety net hid it. A test at the HTTP level now covers it.
+  - **Over-masking and a weak summary:** "Ekim" (October) was masked as a name, and one complaint summary was only "Talebinizi kayda alıyorum". Reading the CRM's output showed both.
+  - **A commit that should not have gone out:** one command committed and pushed without looking at the test result, so a commit in the history has a failing test. The next commit fixes it, and I left the history as it is.
+
 <!-- Entries below are added as work continues. -->
 
 ## Reflection
