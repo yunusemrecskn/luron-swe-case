@@ -163,6 +163,8 @@ def build_services(settings, db):
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    for noisy in ("httpx", "httpx2", "huggingface_hub", "faster_whisper"):
+        logging.getLogger(noisy).setLevel(logging.ERROR)
     settings = config.load()
     db = Database(settings.app_dsn)
     worker = Worker(settings, db, build_services(settings, db))

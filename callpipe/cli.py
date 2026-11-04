@@ -18,10 +18,11 @@ def _print_table(rows, columns):
 
 def list_recordings(conn, _args):
     rows = conn.execute(
-        "SELECT id, status, current_step AS step, COALESCE(a.attempts, 0) AS attempts, duplicate_of, last_error AS error "
+        "SELECT r.id, r.status, r.current_step AS step, COALESCE(a.attempts, 0) AS attempts, r.duplicate_of, "
+        "r.last_error AS error "
         "FROM recordings r LEFT JOIN recording_steps a "
         "ON a.tenant_id = r.tenant_id AND a.recording_id = r.id AND a.step = r.current_step "
-        "ORDER BY r.recorded_at, id"
+        "ORDER BY r.recorded_at, r.id"
     ).fetchall()
     _print_table(rows, ["id", "status", "step", "attempts", "duplicate_of", "error"])
     counts = {}
