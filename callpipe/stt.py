@@ -3,6 +3,7 @@ so each channel is transcribed on its own and merged by time, which labels who s
 """
 
 import logging
+import re
 import threading
 import wave
 from dataclasses import dataclass
@@ -16,6 +17,11 @@ log = logging.getLogger("stt")
 ELEVENLABS_URL = "https://api.elevenlabs.io/v1/speech-to-text"
 ELEVENLABS_MODEL = "scribe_v1"
 WHISPER_SAMPLE_RATE = 16000
+# Tuned on these calls: the default threshold drops short caller answers such as names.
+WHISPER_VAD = {"threshold": 0.2, "min_silence_duration_ms": 700, "speech_pad_ms": 400}
+AGENT_GREETING = re.compile(r"hoş geldiniz|nasıl yardımcı", re.I)
+# Whisper invents these closing lines on silence; they come from its training data.
+HALLUCINATION = re.compile(r"izlediğiniz için teşekkür|abone olmayı unutmayın|altyazı", re.I)
 
 
 @dataclass(frozen=True)
@@ -25,19 +31,30 @@ class TranscriptResult:
     model: str
 
 
+def _agent_channel(segments, channels):
+    """The agent opens every call with a greeting. Without one, assume the last channel."""
+    for channel, _start, text in sorted(segments, key=lambda s: s[1]):
+        if AGENT_GREETING.search(text):
+            return channel
+    return max(channels)
+
+
 def merge_channels(segments):
     """[(channel, start, text)] -> one line per turn, in the order they were spoken."""
+    segments = [s for s in segments if s[2].strip() and not HALLUCINATION.search(s[2])]
+    if not segments:
+        return ""
+    channels = {s[0] for s in segments}
+    agent = _agent_channel(segments, channels) if len(channels) > 1 else None
     lines = []
-    last_channel = None
+    last_speaker = None
     for channel, _start, text in sorted(segments, key=lambda s: s[1]):
-        text = text.strip()
-        if not text:
-            continue
-        if channel == last_channel:
-            lines[-1] += " " + text
+        speaker = "Temsilci" if channel == agent else "Müşteri"
+        if speaker == last_speaker:
+            lines[-1] += " " + text.strip()
         else:
-            lines.append(f"[K{channel}] {text}")
-            last_channel = channel
+            lines.append(f"{speaker}: {text.strip()}")
+            last_speaker = speaker
     return "\n".join(lines)
 
 
@@ -79,7 +96,7 @@ class WhisperProvider:
             raise TransientError(f"transcribe: could not load model ({type(exc).__name__})") from exc
         segments = []
         for channel, audio in enumerate(read_channels(path)):
-            result, _info = model.transcribe(audio, language=language, vad_filter=True,
+            result, _info = model.transcribe(audio, language=language, vad_filter=True, vad_parameters=WHISPER_VAD,
                                              condition_on_previous_text=False)
             segments += [(channel, s.start, s.text) for s in result]
         return TranscriptResult(merge_channels(segments), self.name, self.model_name)
